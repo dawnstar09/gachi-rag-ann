@@ -1,0 +1,5 @@
+{
+ "name": "v2_round2",
+ "fixed": {"loss": "ranknet", "act": "relu", "lr": 0.003, "batch_groups": 8},
+ "grid": {"hidden": [[32, 16], [64, 32]], "l2": [0.0001, 0.001, 0.01], "epochs": [40, 80, 160]}
+}

@@ -1,0 +1,103 @@
+{
+ "D_rrf": 0.6064,
+ "learning_curve": [
+  {
+   "n_students": 3,
+   "ANN_mean": 0.8277,
+   "ANN_sd": 0.0161,
+   "F_mean": 0.8207,
+   "F_sd": 0.0082,
+   "ANN_win_rate": 0.7
+  },
+  {
+   "n_students": 5,
+   "ANN_mean": 0.8407,
+   "ANN_sd": 0.0123,
+   "F_mean": 0.8238,
+   "F_sd": 0.0043,
+   "ANN_win_rate": 0.9
+  },
+  {
+   "n_students": 10,
+   "ANN_mean": 0.8586,
+   "ANN_sd": 0.0104,
+   "F_mean": 0.8207,
+   "F_sd": 0.0041,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "n_students": 15,
+   "ANN_mean": 0.8675,
+   "ANN_sd": 0.0062,
+   "F_mean": 0.8205,
+   "F_sd": 0.0044,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "n_students": 20,
+   "ANN_mean": 0.8713,
+   "ANN_sd": 0.0049,
+   "F_mean": 0.8254,
+   "F_sd": 0.0045,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "n_students": 25,
+   "ANN_mean": 0.8715,
+   "ANN_sd": 0.0038,
+   "F_mean": 0.8195,
+   "F_sd": 0.0032,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "n_students": 30,
+   "ANN_mean": 0.8739,
+   "ANN_sd": 0.0025,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  }
+ ],
+ "label_noise": [
+  {
+   "p": 0.0,
+   "ANN_mean": 0.8738,
+   "ANN_sd": 0.0028,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "p": 0.1,
+   "ANN_mean": 0.8667,
+   "ANN_sd": 0.0043,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "p": 0.2,
+   "ANN_mean": 0.862,
+   "ANN_sd": 0.0038,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "p": 0.3,
+   "ANN_mean": 0.8483,
+   "ANN_sd": 0.0084,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  },
+  {
+   "p": 0.4,
+   "ANN_mean": 0.8473,
+   "ANN_sd": 0.0112,
+   "F_mean": 0.8186,
+   "F_sd": 0.0,
+   "ANN_win_rate": 1.0
+  }
+ ]
+}

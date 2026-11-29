@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같이학습 RAG 고도화 · 순위 신경망 시연</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #666; --line: #e7e7e7; --bg: #f7f8fa; --card: #fff;
+    --blue: #257de0; --blue-d: #1757ac; --g0: #eef1f5; --g1: #b6d5f8; --g2: #519ced; --g3: #1757ac;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .sub { color: var(--ink2); margin: 0 0 22px; font-size: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 28px; letter-spacing: -0.5px; }
+  .tile span { color: var(--ink2); font-size: 13px; }
+  .tile.ann { border-color: var(--blue); }
+  .tile.ann b { color: var(--blue-d); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; min-width: 320px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg button { font: inherit; border: 0; background: transparent; padding: 8px 14px; cursor: pointer; color: var(--ink2); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .profile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+             display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; font-size: 14px; }
+  .profile dt { color: var(--ink2); }
+  .profile dd { margin: 0; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .col { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 6px; }
+  .col.ann { border-color: var(--blue); }
+  .col h2 { font-size: 15px; margin: 0; }
+  .col .score { font-size: 13px; color: var(--ink2); margin: 2px 0 10px; }
+  .col .score b { color: var(--ink); font-size: 18px; }
+  .col.ann .score b { color: var(--blue-d); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 22px 1fr 26px; gap: 6px; align-items: center; padding: 7px 2px;
+       border-top: 1px solid var(--line); font-size: 13px; }
+  li .n { color: var(--ink2); text-align: right; }
+  .g { display: inline-block; width: 24px; text-align: center; border-radius: 6px; font-size: 12px; font-weight: 700; padding: 1px 0; }
+  .g0 { background: var(--g0); color: #8a8a8a; } .g1 { background: var(--g1); color: var(--ink); }
+  .g2 { background: var(--g2); color: #fff; } .g3 { background: var(--g3); color: #fff; }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 8px; }
+  .legend { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--ink2); margin: 10px 0 0; flex-wrap: wrap; }
+  footer { margin-top: 26px; color: var(--ink2); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 860px) { .cols, .tiles { grid-template-columns: 1fr; } select { min-width: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>같이학습 RAG 고도화: 순위 신경망 시연</h1>
+  <p class="sub">학생 프로필로 찾은 후보 문서 40개를 세 가지 방식으로 줄 세워 비교합니다. ANN 점수는 이 페이지가 브라우저에서 직접 계산합니다.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="controls">
+    <select id="student" aria-label="시험용 학생 고르기"></select>
+    <div class="seg" role="tablist" aria-label="문서 묶음">
+      <button id="b-case" class="on" data-col="case">수업 사례 검색</button>
+      <button id="b-cur" data-col="curriculum">교육과정 검색</button>
+    </div>
+  </div>
+
+  <dl class="profile" id="profile"></dl>
+  <div class="cols" id="cols"></div>
+  <div class="legend">정답 등급:
+    <span><span class="g g0">0</span> 관련 없음</span><span><span class="g g1">1</span> 조금</span>
+    <span><span class="g g2">2</span> 적합</span><span><span class="g g3">3</span> 매우 적합</span>
+  </div>
+
+  <footer>
+    <p><b>주의.</b> 학생 프로필과 정답 등급은 실제 수업 기록을 구하기 전에 만든 <b>합성 데이터</b>입니다. 수치는 방식끼리의 비교로만 봐 주세요.</p>
+    <p>ANN은 학습용 학생 30명으로 학습한 시드 0 모델입니다(입력 28 → 64 → 32 → 1, ReLU, RankNet 손실). 보고서의 0.874는 시드 5개 평균이라 이 페이지 숫자와 조금 다를 수 있습니다.
+       <span id="check"></span></p>
+    <p>코드·데이터·보고서: 이 저장소의 README.md</p>
+  </footer>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const M = DATA.model;
+let col = "case";
+
+function forward(x) {
+  let h = x.map((v, i) => (v - M.mean[i]) / M.std[i]);
+  for (let L = 0; L < M.W.length; L++) {
+    const W = M.W[L], b = M.b[L], out = new Array(b.length).fill(0);
+    for (let j = 0; j < b.length; j++) {
+      let s = b[j];
+      for (let i = 0; i < h.length; i++) s += h[i] * W[i][j];
+      out[j] = (L < M.W.length - 1) ? Math.max(0, s) : s;
+    }
+    h = out;
+  }
+  return h[0];
+}
+function ndcg(list, idcg) {
+  let dcg = 0;
+  list.slice(0, 10).forEach((d, i) => { dcg += (2 ** d.rel - 1) / Math.log2(i + 2); });
+  return idcg > 0 ? dcg / idcg : NaN;
+}
+const byScore = key => (a, b) => (b[key] - a[key]) || (a.rr - b.rr);
+
+function rankings(g) {
+  const docs = g.docs.map(d => ({ ...d, ann: forward(d.x) }));
+  const D = [...docs].sort((a, b) => a.rr - b.rr);
+  const F = docs.filter(d => !d.fl).sort(byScore("f"));
+  const A = [...docs].sort(byScore("ann"));
+  return { D, F, A, dropped: docs.length - F.length };
+}
+
+function renderTiles() {
+  const t = Object.fromEntries(DATA.table.map(r => [r.model, r.overall]));
+  const items = [["기존 검색 (RRF)", t["D 기존 검색(RRF)"], ""], ["규칙 보정 (서비스)", t["F 규칙 보정(서비스)"], ""],
+                 ["ANN 순위 신경망", t["ANN 순위 신경망"], "ann"]];
+  document.getElementById("tiles").innerHTML = items.map(([n, v, c]) =>
+    `<div class="tile ${c}"><b>${v.toFixed(3)}</b><span>${n} · 시험용 학생 30명 nDCG@10</span></div>`).join("");
+}
+
+function render() {
+  const s = DATA.students[document.getElementById("student").value];
+  const g = s.groups[col];
+  document.getElementById("profile").innerHTML =
+    `<dt>IEP 목표</dt><dd>${s.goal}</dd><dt>학교급</dt><dd>${s.level}</dd>` +
+    `<dt>수행 수준</dt><dd>${s.perf || "-"}</dd><dt>접근 특성</dt><dd>${s.access || "-"}</dd>`;
+  const r = rankings(g);
+  const cols = [["기존 검색 (RRF 순위 그대로)", r.D, ""], ["규칙 보정 (서비스)", r.F, `필터로 ${r.dropped}개 제외`],
+                ["ANN 순위 신경망", r.A, "ann"]];
+  document.getElementById("cols").innerHTML = cols.map(([name, list, extra], k) => {
+    const v = ndcg(list, g.idcg);
+    const cls = k === 2 ? "col ann" : "col";
+    const note = k === 1 ? `<div class="note">${extra}</div>` : "";
+    return `<div class="${cls}"><h2>${name}</h2><div class="score">nDCG@10 <b>${isNaN(v) ? "-" : v.toFixed(3)}</b></div>` +
+      `<ol>${list.slice(0, 10).map((d, i) =>
+        `<li><span class="n">${i + 1}</span><span>${d.t}</span><span class="g g${d.rel}">${d.rel}</span></li>`).join("")}</ol>${note}</div>`;
+  }).join("");
+}
+
+function selfCheck() {
+  let ok = 0, n = 0;
+  DATA.students.forEach(s => Object.values(s.groups).forEach(g => {
+    n++; if (Math.abs(ndcg(rankings(g).A, g.idcg) - g.py_ndcg) < 1e-3) ok++;
+  }));
+  document.getElementById("check").textContent = `페이지 계산과 파이썬 계산의 ANN nDCG 일치: ${ok}/${n}.`;
+}
+
+const sel = document.getElementById("student");
+DATA.students.forEach((s, i) => {
+  const o = document.createElement("option");
+  o.value = i; o.textContent = `학생 ${s.qid.slice(1)} · ${s.goal}`;
+  sel.appendChild(o);
+});
+sel.addEventListener("change", render);
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  col = b.dataset.col;
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+}));
+const start = DATA.students.findIndex(s => s.qid === "q045");
+sel.value = start >= 0 ? start : 0;
+renderTiles(); render(); selfCheck();
+</script>
+</body>
+</html>
