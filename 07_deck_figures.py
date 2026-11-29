@@ -1,4 +1,4 @@
-"""발표 자료용 어두운 배경 그림 (HATCH 발표 디자인과 같은 색: 어두운 남색 + 라임 + 파랑)
+"""발표 자료용 그림 (SDG 4 빨강 #C5192D · SDG 10 자홍 #DD1367 색 체계)
 
 보고서용 그림(figures/fig*.png)과 같은 데이터를 쓰고, 색과 배경만 바꾼다.
 실행: python 07_deck_figures.py → figures/deck/*.png
@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "figures/deck"
 OUT.mkdir(parents=True, exist_ok=True)
 
-BG, GRID, TXT, MUTED = "#0D0F1C", "#2B3150", "#E6EBD6", "#9AA387"
-LIME, BLUE = "#BCEA18", "#7C9BFF"
-RAMP = ["#3B4419", "#66801A", "#93BB19", "#BCEA18"]  # 등급 0→3 (라임 한 색의 밝기 단계)
+BG, GRID, TXT, MUTED = "#FFFFFF", "#EDE3E7", "#1B1220", "#7A6C73"
+LIME, BLUE = "#DD1367", "#8C7F86"   # 강조(ANN·수업 사례) = SDG 10 자홍, 비교 대상 = 따뜻한 회색 (밝기로도 구분됨)
+RAMP = ["#F6D3D9", "#EB8C9A", "#D8465C", "#A3142A"]  # 등급 0→3 (SDG 4 빨강 한 색의 밝기 단계)
 
 
 def style(ax):
@@ -63,7 +63,7 @@ def main() -> None:
     fig, axes = plt.subplots(1, 3, figsize=(10.6, 3.78), facecolor=BG)
     for ax, (k, name) in zip(axes, keys):
         bp = ax.boxplot([df[df.rel == g][k].values for g in range(4)], patch_artist=True, widths=0.6,
-                        showfliers=False, medianprops={"color": TXT, "linewidth": 2})
+                        showfliers=False, medianprops={"color": TXT, "linewidth": 2.2})
         for p, col in zip(bp["boxes"], RAMP):
             p.set_facecolor(col)
             p.set_edgecolor(MUTED)
